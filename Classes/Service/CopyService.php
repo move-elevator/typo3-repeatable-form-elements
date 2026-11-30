@@ -42,7 +42,7 @@ use function is_array;
  * @author Konrad Michalik <km@move-elevator.de>
  * @license GPL-2.0-or-later
  */
-class CopyService // @phpstan-ignore complexity.classLike
+class CopyService // @phpstan-ignore complexity.classLike (the container copy logic is kept in one service)
 {
     protected FormRuntime $formRuntime;
     protected FormState $formState;
@@ -119,7 +119,7 @@ class CopyService // @phpstan-ignore complexity.classLike
     public function dispatchAfterBuildingFinished(RenderableInterface $renderable): void
     {
         foreach ($GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['ext/form']['afterBuildingFinished'] ?? [] as $className) {
-            $hookObj = GeneralUtility::makeInstance($className); // @phpstan-ignore argument.templateType
+            $hookObj = GeneralUtility::makeInstance($className); // @phpstan-ignore argument.templateType (the class name is resolved at runtime)
             if (method_exists($hookObj, 'afterBuildingFinished')) {
                 $hookObj->afterBuildingFinished($renderable);
             }
@@ -147,7 +147,7 @@ class CopyService // @phpstan-ignore complexity.classLike
             $argumentPath[] = $argumentKey;
 
             if ($originalContainer instanceof RepeatableContainerInterface
-                && [] === array_filter(array_keys($copyIndexes), is_string(...)) // @phpstan-ignore identical.alwaysTrue
+                && [] === array_filter(array_keys($copyIndexes), is_string(...)) // @phpstan-ignore identical.alwaysTrue (PHPStan does not narrow the array_filter result)
             ) {
                 $this->processCopyIndexes($originalContainer, $copyIndexes, $argumentPath);
             }
@@ -168,11 +168,11 @@ class CopyService // @phpstan-ignore complexity.classLike
         assert($parentRenderable instanceof CompositeRenderableInterface);
 
         /** @var RepeatableContainerInterface $newContainer */
-        $newContainer = GeneralUtility::makeInstance($implementationClassName, $newIdentifier, $typeName); // @phpstan-ignore argument.templateType
-        $this->copyOptions($newContainer, $copyFromContainer); // @phpstan-ignore argument.type, argument.type
+        $newContainer = GeneralUtility::makeInstance($implementationClassName, $newIdentifier, $typeName); // @phpstan-ignore argument.templateType (the class name is resolved at runtime)
+        $this->copyOptions($newContainer, $copyFromContainer); // @phpstan-ignore argument.type (the runtime types are the concrete container classes), argument.type (the runtime types are the concrete container classes)
 
-        $parentRenderable->addElement($newContainer); // @phpstan-ignore method.notFound
-        $parentRenderable->moveElementAfter($newContainer, $moveAfterContainer); // @phpstan-ignore method.notFound
+        $parentRenderable->addElement($newContainer); // @phpstan-ignore method.notFound (the method is defined on the concrete form element classes, not on the interface)
+        $parentRenderable->moveElementAfter($newContainer, $moveAfterContainer); // @phpstan-ignore method.notFound (the method is defined on the concrete form element classes, not on the interface)
 
         $this->dispatchAfterBuildingFinished($newContainer);
 
@@ -187,7 +187,7 @@ class CopyService // @phpstan-ignore complexity.classLike
         FormElementInterface $newElementCopy,
         FormElementInterface $originalFormElement,
     ): void {
-        $newElementCopy->setLabel($originalFormElement->getLabel()); // @phpstan-ignore method.notFound
+        $newElementCopy->setLabel($originalFormElement->getLabel()); // @phpstan-ignore method.notFound (the method is defined on the concrete form element classes, not on the interface)
         $newElementCopy->setDefaultValue($originalFormElement->getDefaultValue());
         foreach ($originalFormElement->getProperties() as $key => $value) {
             $newElementCopy->setProperty($key, $value);
@@ -218,7 +218,7 @@ class CopyService // @phpstan-ignore complexity.classLike
         string $identifierReplacement,
     ): void {
         $newIdentifier = str_replace($identifierOriginal, $identifierReplacement, $originalFormElement->getIdentifier());
-        $newFormElement = $parentFormElementCopy->createElement( // @phpstan-ignore method.notFound
+        $newFormElement = $parentFormElementCopy->createElement( // @phpstan-ignore method.notFound (the method is defined on the concrete form element classes, not on the interface)
             $newIdentifier,
             $originalFormElement->getType(),
         );
@@ -229,7 +229,7 @@ class CopyService // @phpstan-ignore complexity.classLike
         $this->dispatchAfterBuildingFinished($newFormElement);
 
         if ($originalFormElement instanceof CompositeRenderableInterface) {
-            foreach ($originalFormElement->getElements() as $originalChildFormElement) { // @phpstan-ignore method.notFound
+            foreach ($originalFormElement->getElements() as $originalChildFormElement) { // @phpstan-ignore method.notFound (the method is defined on the concrete form element classes, not on the interface)
                 $this->createNestedElements($originalChildFormElement, $newFormElement, $identifierOriginal, $identifierReplacement);
             }
         }
@@ -299,7 +299,7 @@ class CopyService // @phpstan-ignore complexity.classLike
             $copyIndexes = array_keys($argumentValue);
 
             if ($originalContainer instanceof RepeatableContainerInterface
-                && [] === array_filter(array_keys($copyIndexes), is_string(...)) // @phpstan-ignore identical.alwaysTrue
+                && [] === array_filter(array_keys($copyIndexes), is_string(...)) // @phpstan-ignore identical.alwaysTrue (PHPStan does not narrow the array_filter result)
             ) {
                 $this->pruneDeletedContainerValues(implode('.', $argumentPath), $copyIndexes);
             }
@@ -323,11 +323,11 @@ class CopyService // @phpstan-ignore complexity.classLike
             return;
         }
 
-        $originalVariants = $originalFormElement->getVariants(); // @phpstan-ignore method.notFound
+        $originalVariants = $originalFormElement->getVariants(); // @phpstan-ignore method.notFound (the method is defined on the concrete form element classes, not on the interface)
         foreach ($originalVariants as $originalIdentifier => $originalVariant) {
             // make sure that we only copy variants that are missing in the copied element
             if ($originalVariant instanceof RenderableVariant
-                && !in_array($originalIdentifier, array_keys($newFormElement->getVariants()), true) // @phpstan-ignore method.notFound
+                && !in_array($originalIdentifier, array_keys($newFormElement->getVariants()), true) // @phpstan-ignore method.notFound (the method is defined on the concrete form element classes, not on the interface)
             ) {
                 // variant properties are protected and class is marked internal,
                 // so we use reflection
@@ -349,7 +349,7 @@ class CopyService // @phpstan-ignore complexity.classLike
                 }
 
                 $options = $event->getOptions();
-                $newFormElement->createVariant($options); // @phpstan-ignore method.notFound
+                $newFormElement->createVariant($options); // @phpstan-ignore method.notFound (the method is defined on the concrete form element classes, not on the interface)
             }
         }
     }
@@ -389,8 +389,8 @@ class CopyService // @phpstan-ignore complexity.classLike
         }
 
         $firstReferenceContainer = $referenceContainer;
-        $firstReferenceContainer->setRenderingOption('_isReferenceContainer', true); // @phpstan-ignore method.notFound
-        $firstReferenceContainer->setRenderingOption('_copyMother', $originalContainer->getIdentifier()); // @phpstan-ignore method.notFound
+        $firstReferenceContainer->setRenderingOption('_isReferenceContainer', true); // @phpstan-ignore method.notFound (the method is defined on the concrete form element classes, not on the interface)
+        $firstReferenceContainer->setRenderingOption('_copyMother', $originalContainer->getIdentifier()); // @phpstan-ignore method.notFound (the method is defined on the concrete form element classes, not on the interface)
 
         $minimumCopies = (int) ($firstReferenceContainer->getProperties()['minimumCopies'] ?? 0);
         $maximumCopies = (int) ($firstReferenceContainer->getProperties()['maximumCopies'] ?? 0);
@@ -402,7 +402,7 @@ class CopyService // @phpstan-ignore complexity.classLike
             $newIdentifier = implode('.', $contextPath);
 
             $referenceContainer = $this->copyRepeatableContainer($originalContainer, $referenceContainer, $newIdentifier);
-            $referenceContainer->setRenderingOption('_copyReference', $firstReferenceContainer->getIdentifier()); // @phpstan-ignore method.notFound
+            $referenceContainer->setRenderingOption('_copyReference', $firstReferenceContainer->getIdentifier()); // @phpstan-ignore method.notFound (the method is defined on the concrete form element classes, not on the interface)
 
             if ($copyNumber > $maximumCopies) {
                 $this->addError($referenceContainer, 1518701681, 'The maximum number of copies has been reached');

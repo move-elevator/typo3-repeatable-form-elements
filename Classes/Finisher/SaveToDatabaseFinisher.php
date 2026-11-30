@@ -99,7 +99,7 @@ class SaveToDatabaseFinisher extends \TYPO3\CMS\Form\Domain\Finishers\SaveToData
      *
      * @return array<string, mixed> the filled database data
      */
-    protected function prepareData(// @phpstan-ignore missingType.iterableValue
+    protected function prepareData(// @phpstan-ignore missingType.iterableValue (the shape depends on the form configuration)
         array $elementsConfiguration,
         array $databaseData,
         array $values = [],
@@ -126,7 +126,7 @@ class SaveToDatabaseFinisher extends \TYPO3\CMS\Form\Domain\Finishers\SaveToData
      * $databaseData into the table $table
      * and provide some finisher variables.
      */
-    protected function saveToDatabase(// @phpstan-ignore missingType.iterableValue
+    protected function saveToDatabase(// @phpstan-ignore missingType.iterableValue (the shape depends on the form configuration)
         array $databaseData,
         string $table,
         int $iterationCount,
