@@ -30,7 +30,7 @@ final readonly class AfterCurrentPageIsResolvedListener
 
     public function __invoke(AfterCurrentPageIsResolvedEvent $event): void
     {
-        $event->currentPage = $this->formHooks->afterInitializeCurrentPage( // @phpstan-ignore assign.propertyType
+        $event->currentPage = $this->formHooks->afterInitializeCurrentPage( // @phpstan-ignore assign.propertyType (the hook returns the page type the event expects)
             $event->formRuntime,
             $event->currentPage,
             $event->lastDisplayedPage,

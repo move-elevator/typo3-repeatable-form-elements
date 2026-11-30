@@ -94,8 +94,8 @@ final class FormHooks
         if ($isRepeatableContainer) {
             $repeatableContainerIdentifiers[] = $renderable->getIdentifier();
             if (!$hasOriginalIdentifier) {
-                $renderable->setRenderingOption('_isRootRepeatableContainer', true); // @phpstan-ignore method.notFound
-                $renderable->setRenderingOption('_isReferenceContainer', true); // @phpstan-ignore method.notFound
+                $renderable->setRenderingOption('_isRootRepeatableContainer', true); // @phpstan-ignore method.notFound (the method is defined on the concrete form element classes, not on the interface)
+                $renderable->setRenderingOption('_isReferenceContainer', true); // @phpstan-ignore method.notFound (the method is defined on the concrete form element classes, not on the interface)
             }
         }
 
@@ -104,7 +104,7 @@ final class FormHooks
         }
 
         if ($renderable instanceof CompositeRenderableInterface) {
-            foreach ($renderable->getElements() as $childRenderable) { // @phpstan-ignore method.notFound
+            foreach ($renderable->getElements() as $childRenderable) { // @phpstan-ignore method.notFound (the method is defined on the concrete form element classes, not on the interface)
                 $this->setRootRepeatableContainerIdentifiers($childRenderable, $formRuntime, $copyService, $repeatableContainerIdentifiers);
             }
         }
