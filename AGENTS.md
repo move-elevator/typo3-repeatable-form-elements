@@ -76,6 +76,7 @@ CI runs PHPUnit through a reusable workflow on PHP 8.2 to 8.5, TYPO3 13.4 and 14
 - composer-normalize and EditorConfig checks (`ddev cgl lint:composer`, `ddev cgl lint:editorconfig`)
 - `declare(strict_types=1)` in every PHP file
 - Prefer `final` classes unless abstract
+- `rector/rector` is pinned to `~2.8.3` in `Tests/CGL/composer.json`, because Rector 2.9 removed `Rector\Transform\ValueObject\MethodCallToStaticCall`, which `ssch/typo3-rector` 3.17.0 still uses. Remove the pin once `ssch/typo3-rector` supports Rector 2.9
 
 ## Git workflow
 
