@@ -19,6 +19,7 @@ use Rector\TypeDeclaration\Rector\ClassMethod\AddVoidReturnTypeWhereNoReturnRect
 use Rector\ValueObject\PhpVersion;
 use Ssch\TYPO3Rector\CodeQuality\General\ExtEmConfRector;
 use Ssch\TYPO3Rector\Configuration\Typo3Option;
+use Ssch\TYPO3Rector\Notifications\Christmas2026;
 use Ssch\TYPO3Rector\Set\{Typo3LevelSetList, Typo3SetList};
 
 $rootPath = dirname(__DIR__, 2);
@@ -57,6 +58,8 @@ return RectorConfig::configure()
             'ClassAliasMap.php',
         ],
         NullToStrictStringFuncCallArgRector::class,
+        // The notification makes rector exit with code 1 and fails the CGL job
+        Christmas2026::class,
     ])
     ->withTypeCoverageLevel(0)
     ->withDeadCodeLevel(0)
